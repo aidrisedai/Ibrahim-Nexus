@@ -8,6 +8,7 @@ import Commands from "./pages/Commands";
 import Moderation from "./pages/Moderation";
 import Welcome from "./pages/Welcome";
 import Settings from "./pages/Settings";
+import Team from "./pages/Team";
 
 function App() {
   return (
@@ -20,6 +21,7 @@ function App() {
         <Route path="moderation" element={<Moderation />} />
         <Route path="welcome" element={<Welcome />} />
         <Route path="settings" element={<Settings />} />
+        <Route path="team" element={<Team />} />
       </Route>
     </Routes>
   );

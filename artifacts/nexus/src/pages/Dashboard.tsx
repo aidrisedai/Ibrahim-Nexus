@@ -1,12 +1,13 @@
 import React from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
-import { LayoutDashboard, Terminal, Shield, MessageSquare, Settings as SettingsIcon } from "lucide-react";
+import { LayoutDashboard, Terminal, Shield, MessageSquare, Settings as SettingsIcon, Users } from "lucide-react";
 
 const NAV_LINKS = [
   { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
   { name: "Commands", href: "/dashboard/commands", icon: Terminal },
   { name: "Moderation", href: "/dashboard/moderation", icon: Shield },
   { name: "Welcome", href: "/dashboard/welcome", icon: MessageSquare },
+  { name: "Team", href: "/dashboard/team", icon: Users },
   { name: "Settings", href: "/dashboard/settings", icon: SettingsIcon },
 ];
 

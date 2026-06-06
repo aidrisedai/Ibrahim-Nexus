@@ -18,52 +18,42 @@ export default function Overview() {
             <Server className="w-4 h-4" />
             <span className="text-sm font-medium">Total Servers</span>
           </div>
-          <div className="text-3xl font-bold">3</div>
+          <div className="text-3xl font-bold">0</div>
         </div>
         <div className="bg-card border border-border rounded-xl p-5 shadow-sm">
           <div className="flex items-center space-x-2 text-muted-foreground mb-3">
             <TerminalSquare className="w-4 h-4" />
             <span className="text-sm font-medium">Commands Run</span>
           </div>
-          <div className="text-3xl font-bold">1,284</div>
+          <div className="text-3xl font-bold">0</div>
         </div>
         <div className="bg-card border border-border rounded-xl p-5 shadow-sm">
           <div className="flex items-center space-x-2 text-muted-foreground mb-3">
             <ShieldAlert className="w-4 h-4" />
             <span className="text-sm font-medium">Messages Moderated</span>
           </div>
-          <div className="text-3xl font-bold">47</div>
+          <div className="text-3xl font-bold">0</div>
         </div>
         <div className="bg-card border border-border rounded-xl p-5 shadow-sm">
           <div className="flex items-center space-x-2 text-muted-foreground mb-3">
             <Activity className="w-4 h-4" />
             <span className="text-sm font-medium">Active Users</span>
           </div>
-          <div className="text-3xl font-bold">892</div>
+          <div className="text-3xl font-bold">0</div>
         </div>
       </div>
 
       <div>
         <h2 className="text-xl font-bold mb-4">Recent Activity</h2>
         <div className="bg-card border border-border rounded-xl overflow-hidden shadow-sm">
-          <div className="divide-y divide-border">
-            {[
-              "Deleted spam message in #general",
-              "Welcomed @JohnDoe to Pixel Pals",
-              "Auto-banned @SpamBot for repeated violations",
-              "Executed /role for @Alex in Crypto Traders",
-              "Created new ticket #0042 in Design Club"
-            ].map((action, i) => (
-              <div key={i} className="px-5 py-4 flex items-center space-x-4 hover:bg-muted/30 transition-colors">
-                <div className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center flex-shrink-0">
-                  <Activity className="w-4 h-4 text-muted-foreground" />
-                </div>
-                <div>
-                  <p className="text-sm font-medium">{action}</p>
-                  <p className="text-xs text-muted-foreground">{i + 1} hour{i !== 0 ? 's' : ''} ago</p>
-                </div>
-              </div>
-            ))}
+          <div className="flex flex-col items-center justify-center py-16 text-center gap-3">
+            <div className="w-12 h-12 rounded-full bg-secondary flex items-center justify-center">
+              <Activity className="w-5 h-5 text-muted-foreground" />
+            </div>
+            <p className="text-sm font-medium text-muted-foreground">No activity yet</p>
+            <p className="text-xs text-muted-foreground/60 max-w-xs">
+              Once your bot is connected to a server, actions will appear here.
+            </p>
           </div>
         </div>
       </div>
