@@ -34,7 +34,7 @@ function App() {
           </h1>
           
           <p className="text-xl md:text-2xl text-muted-foreground font-medium max-w-2xl mx-auto leading-relaxed">
-            The beautifully engineered cockpit for your workflows. Clarity and speed for professionals who demand more.
+            The skillfully engineered cockpit for your workflows. Clarity and speed for professionals who demand more.
           </p>
         </div>
 
