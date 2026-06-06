@@ -70,7 +70,7 @@ export default function Landing() {
             variant="default" 
             size="lg" 
             className="w-full sm:w-auto h-14 px-10 text-base font-bold shadow-xl shadow-primary/25 hover:scale-105 hover:shadow-primary/40 transition-all duration-300"
-            onClick={() => navigate('/select')}
+            onClick={() => navigate('/checkout')}
           >
             Start 3-Day Free Trial
           </Button>

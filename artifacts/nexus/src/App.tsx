@@ -2,6 +2,8 @@ import React from "react";
 import { Routes, Route } from "react-router-dom";
 import Landing from "./pages/Landing";
 import ServerSelect from "./pages/ServerSelect";
+import Checkout from "./pages/Checkout";
+import CheckoutSuccess from "./pages/CheckoutSuccess";
 import DashboardLayout from "./pages/Dashboard";
 import Overview from "./pages/Overview";
 import Commands from "./pages/Commands";
@@ -15,6 +17,8 @@ function App() {
     <Routes>
       <Route path="/" element={<Landing />} />
       <Route path="/select" element={<ServerSelect />} />
+      <Route path="/checkout" element={<Checkout />} />
+      <Route path="/checkout/success" element={<CheckoutSuccess />} />
       <Route path="/dashboard" element={<DashboardLayout />}>
         <Route index element={<Overview />} />
         <Route path="commands" element={<Commands />} />
