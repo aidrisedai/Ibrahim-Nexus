@@ -18,14 +18,16 @@ function App() {
         <div className="space-y-4">
           <div className="inline-flex items-center justify-center p-2 bg-secondary/50 rounded-2xl mb-4 border border-border/50 backdrop-blur-sm">
             <div className="w-8 h-8 bg-primary rounded-xl flex items-center justify-center mr-3 shadow-lg shadow-primary/20">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M12 2L2 7l10 5 10-5-10-5z" />
-                <path d="M2 17l10 5 10-5" />
-                <path d="M2 12l10 5 10-5" />
+              {/* Bot / chat bubble icon */}
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="3" y="3" width="18" height="13" rx="3" />
+                <path d="M8 21l4-5 4 5" />
+                <circle cx="8.5" cy="9.5" r="1" fill="white" stroke="none" />
+                <circle cx="15.5" cy="9.5" r="1" fill="white" stroke="none" />
               </svg>
             </div>
             <span className="font-bold tracking-widest uppercase text-xs mr-2 text-foreground/80">
-              Nexus Platform
+              Community Bot
             </span>
           </div>
           
@@ -34,12 +36,24 @@ function App() {
           </h1>
           
           <p className="text-xl md:text-2xl text-muted-foreground font-medium max-w-2xl mx-auto leading-relaxed">
-            The skillfully engineered cockpit for your workflows. Clarity and speed for professionals who demand more.
+            Your custom helper bot for community servers. Moderation, automation, and support — all in one.
           </p>
         </div>
 
+        {/* Feature pills */}
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          {["Auto Moderation", "Custom Commands", "Welcome Messages", "Role Management", "Live Support"].map((feature) => (
+            <span
+              key={feature}
+              className="px-4 py-1.5 rounded-full text-sm font-medium bg-secondary/60 border border-border/50 text-muted-foreground backdrop-blur-sm"
+            >
+              {feature}
+            </span>
+          ))}
+        </div>
+
         {/* Call to actions */}
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-4 w-full pt-8">
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-4 w-full">
           <Button 
             variant="outline" 
             size="lg" 
@@ -72,7 +86,7 @@ function App() {
       
       {/* Subtle footer */}
       <footer className="absolute bottom-8 text-sm text-muted-foreground/60 font-medium">
-        Engineered for obsession.
+        Built for communities that never sleep.
       </footer>
       
     </div>
