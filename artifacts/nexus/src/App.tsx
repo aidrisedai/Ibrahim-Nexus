@@ -1,6 +1,7 @@
 import React from "react";
 import { Routes, Route } from "react-router-dom";
 import Landing from "./pages/Landing";
+import ServerSelect from "./pages/ServerSelect";
 import DashboardLayout from "./pages/Dashboard";
 import Overview from "./pages/Overview";
 import Commands from "./pages/Commands";
@@ -12,6 +13,7 @@ function App() {
   return (
     <Routes>
       <Route path="/" element={<Landing />} />
+      <Route path="/select" element={<ServerSelect />} />
       <Route path="/dashboard" element={<DashboardLayout />}>
         <Route index element={<Overview />} />
         <Route path="commands" element={<Commands />} />
