@@ -4,29 +4,27 @@ import { stripeService } from '../stripeService';
 
 const router: IRouter = Router();
 
-// List products with prices (used by the frontend)
+// List products with prices — fetches live from Stripe API
 router.get('/stripe/products', async (_req, res) => {
-  const rows = await storage.listProductsWithPrices();
-  const map = new Map<string, any>();
-  for (const row of rows) {
-    if (!map.has(row.product_id as string)) {
-      map.set(row.product_id as string, {
-        id: row.product_id,
-        name: row.product_name,
-        description: row.product_description,
-        prices: [],
-      });
-    }
-    if (row.price_id) {
-      map.get(row.product_id as string).prices.push({
-        id: row.price_id,
-        unit_amount: row.unit_amount,
-        currency: row.currency,
-        recurring: row.recurring,
-      });
-    }
-  }
-  res.json({ data: Array.from(map.values()) });
+  const stripe = await (await import('../stripeClient')).getUncachableStripeClient();
+  const products = await stripe.products.list({ active: true, limit: 10 });
+  const result = await Promise.all(
+    products.data.map(async (p) => {
+      const prices = await stripe.prices.list({ product: p.id, active: true });
+      return {
+        id: p.id,
+        name: p.name,
+        description: p.description,
+        prices: prices.data.map((pr) => ({
+          id: pr.id,
+          unit_amount: pr.unit_amount,
+          currency: pr.currency,
+          recurring: pr.recurring,
+        })),
+      };
+    })
+  );
+  res.json({ data: result });
 });
 
 // Create a Stripe Checkout session
@@ -58,6 +56,19 @@ router.post('/stripe/checkout', async (req, res) => {
   );
 
   res.json({ url: session.url });
+});
+
+// Debug: check what env vars the server process sees for Stripe auth
+router.get('/stripe/debug-env', (_req, res) => {
+  res.json({
+    CONNECTORS_HOSTNAME: !!process.env.CONNECTORS_HOSTNAME,
+    REPLIT_CONNECTORS_HOSTNAME: !!process.env.REPLIT_CONNECTORS_HOSTNAME,
+    REPL_IDENTITY: !!process.env.REPL_IDENTITY,
+    WEB_REPL_RENEWAL: !!process.env.WEB_REPL_RENEWAL,
+    REPLIT_CLUSTER: process.env.REPLIT_CLUSTER,
+    connectors_hostname_value: process.env.CONNECTORS_HOSTNAME,
+    replit_connectors_hostname_value: process.env.REPLIT_CONNECTORS_HOSTNAME,
+  });
 });
 
 // One-time seed: creates the $3/month Nexus product in Stripe if it doesn't exist
