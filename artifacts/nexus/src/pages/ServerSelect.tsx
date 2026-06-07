@@ -161,6 +161,11 @@ type GroupPickerProps = {
 function GroupPicker({ platform, onSelect, onClose, selectedGroupId }: GroupPickerProps) {
   const groups = PLATFORM_GROUPS[platform.name] ?? [];
   const canManage = (role: string) => role === "Owner" || role === "Admin" || role === "Moderator";
+  const [query, setQuery] = React.useState("");
+
+  const filtered = query.trim()
+    ? groups.filter((g) => g.name.toLowerCase().includes(query.trim().toLowerCase()))
+    : groups;
 
   return (
     <div className="mt-1 rounded-xl border border-primary/30 bg-card shadow-lg shadow-primary/10 overflow-hidden animate-in slide-in-from-top-2 duration-200">
@@ -179,6 +184,30 @@ function GroupPicker({ platform, onSelect, onClose, selectedGroupId }: GroupPick
         </button>
       </div>
 
+      {/* Search */}
+      <div className="px-3 py-2 border-b border-border/40 bg-background/60">
+        <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-secondary/60 border border-border/40 focus-within:border-primary/40 focus-within:bg-background transition-colors">
+          <svg className="w-3.5 h-3.5 text-muted-foreground flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="11" cy="11" r="8" /><path d="M21 21l-4.35-4.35" />
+          </svg>
+          <input
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={`Search ${platform.name} groups…`}
+            className="flex-1 text-xs bg-transparent outline-none placeholder:text-muted-foreground/60 text-foreground"
+            autoFocus
+          />
+          {query && (
+            <button onClick={() => setQuery("")} className="text-muted-foreground hover:text-foreground transition-colors">
+              <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M18 6L6 18M6 6l12 12" />
+              </svg>
+            </button>
+          )}
+        </div>
+      </div>
+
       {/* Permission notice */}
       <div className="px-4 py-2.5 bg-amber-50 dark:bg-amber-950/20 border-b border-amber-100 dark:border-amber-900/30 flex items-center gap-2">
         <svg className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -189,7 +218,16 @@ function GroupPicker({ platform, onSelect, onClose, selectedGroupId }: GroupPick
 
       {/* Groups list */}
       <div className="max-h-56 overflow-y-auto divide-y divide-border/40">
-        {groups.map((group) => {
+        {filtered.length === 0 && (
+          <div className="flex flex-col items-center gap-1.5 py-6 text-center">
+            <svg className="w-8 h-8 text-muted-foreground/30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="11" cy="11" r="8" /><path d="M21 21l-4.35-4.35" />
+            </svg>
+            <p className="text-sm font-medium text-muted-foreground">No groups found</p>
+            <p className="text-xs text-muted-foreground/60">Try a different name</p>
+          </div>
+        )}
+        {filtered.map((group) => {
           const eligible = canManage(group.role);
           const isSelected = selectedGroupId === group.id;
           return (
