@@ -76,9 +76,9 @@ export default function Landing() {
           </Button>
 
           <Button 
-            variant="ghost" 
+            variant="outline" 
             size="lg" 
-            className="w-full sm:w-auto h-14 px-8 text-base font-semibold hover:bg-secondary/80 transition-all"
+            className="w-full sm:w-auto h-14 px-8 text-base font-semibold border-border bg-background/50 backdrop-blur-sm hover:bg-secondary transition-all"
             onClick={() => navigate('/checkout')}
           >
             Start Free Trial
