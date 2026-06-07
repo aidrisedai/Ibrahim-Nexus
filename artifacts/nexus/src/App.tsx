@@ -8,6 +8,7 @@ import Checkout from "./pages/Checkout";
 import CheckoutSuccess from "./pages/CheckoutSuccess";
 import DashboardLayout from "./pages/Dashboard";
 import Overview from "./pages/Overview";
+import Chat from "./pages/Chat";
 import Commands from "./pages/Commands";
 import Moderation from "./pages/Moderation";
 import Welcome from "./pages/Welcome";
@@ -25,6 +26,7 @@ function App() {
       <Route path="/checkout/success" element={<CheckoutSuccess />} />
       <Route path="/dashboard" element={<DashboardLayout />}>
         <Route index element={<Overview />} />
+        <Route path="chat" element={<Chat />} />
         <Route path="commands" element={<Commands />} />
         <Route path="moderation" element={<Moderation />} />
         <Route path="welcome" element={<Welcome />} />

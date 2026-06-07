@@ -1,20 +1,15 @@
 import React from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
-import { LayoutDashboard, Terminal, Shield, MessageSquare, Settings as SettingsIcon, Users } from "lucide-react";
+import { LayoutDashboard, Terminal, Shield, MessageSquare, Settings as SettingsIcon, Users, Hash } from "lucide-react";
 
 const NAV_LINKS = [
   { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
+  { name: "Chat", href: "/dashboard/chat", icon: Hash },
   { name: "Commands", href: "/dashboard/commands", icon: Terminal },
   { name: "Moderation", href: "/dashboard/moderation", icon: Shield },
   { name: "Welcome", href: "/dashboard/welcome", icon: MessageSquare },
   { name: "Team", href: "/dashboard/team", icon: Users },
   { name: "Settings", href: "/dashboard/settings", icon: SettingsIcon },
-];
-
-const MOCK_SERVERS = [
-  { name: "Pixel Pals", color: "bg-blue-500" },
-  { name: "Crypto Traders", color: "bg-green-500" },
-  { name: "Design Club", color: "bg-pink-500" },
 ];
 
 export default function DashboardLayout() {
@@ -59,19 +54,6 @@ export default function DashboardLayout() {
           </nav>
         </div>
 
-        <div className="mt-auto p-6">
-          <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
-            Connected Servers
-          </h3>
-          <div className="space-y-3">
-            {MOCK_SERVERS.map((server, i) => (
-              <div key={i} className="flex items-center space-x-3 opacity-80 hover:opacity-100 transition-opacity cursor-pointer">
-                <div className={`w-6 h-6 rounded-full ${server.color} flex-shrink-0`} />
-                <span className="text-sm font-medium truncate">{server.name}</span>
-              </div>
-            ))}
-          </div>
-        </div>
       </aside>
 
       {/* Main Content */}

@@ -1,7 +1,9 @@
+import http from 'http';
 import { runMigrations } from 'stripe-replit-sync';
 import { getStripeSync } from "./stripeClient";
 import app from "./app";
 import { logger } from "./lib/logger";
+import { attachWebSocket } from "./chatWs";
 
 async function initStripe() {
   const databaseUrl = process.env.DATABASE_URL;
@@ -38,7 +40,10 @@ try {
   logger.warn({ err }, 'Stripe init failed — server will start without Stripe. Connect the Stripe integration to enable payments.');
 }
 
-app.listen(port, (err) => {
+const server = http.createServer(app);
+attachWebSocket(server);
+
+server.listen(port, (err?: Error) => {
   if (err) {
     logger.error({ err }, "Error listening on port");
     process.exit(1);
