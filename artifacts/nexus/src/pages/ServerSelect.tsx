@@ -2,58 +2,6 @@ import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 
-const MY_SERVERS = [
-  { name: "Pixel Pals", type: "Discord Server", members: "2,341 members", color: "bg-blue-500", initial: "P", role: "Owner" },
-  { name: "Crypto Traders", type: "Discord Server", members: "8,102 members", color: "bg-green-500", initial: "C", role: "Admin" },
-  { name: "Design Club", type: "Discord Server", members: "1,058 members", color: "bg-pink-500", initial: "D", role: "Admin" },
-];
-
-type Group = {
-  id: string;
-  name: string;
-  members: string;
-  role: "Owner" | "Admin" | "Member";
-  initial: string;
-  color: string;
-};
-
-const PLATFORM_GROUPS: Record<string, Group[]> = {
-  Discord: [
-    { id: "d1", name: "Pixel Pals", members: "2,341 members", role: "Owner", initial: "P", color: "bg-blue-500" },
-    { id: "d2", name: "Crypto Traders", members: "8,102 members", role: "Admin", initial: "C", color: "bg-green-500" },
-    { id: "d3", name: "Design Club", members: "1,058 members", role: "Admin", initial: "D", color: "bg-pink-500" },
-    { id: "d4", name: "Gamer Lounge", members: "14,550 members", role: "Member", initial: "G", color: "bg-orange-500" },
-    { id: "d5", name: "AI Builders", members: "3,200 members", role: "Member", initial: "A", color: "bg-violet-500" },
-  ],
-  WhatsApp: [
-    { id: "w1", name: "Tech Founders", members: "47 members", role: "Owner", initial: "T", color: "bg-emerald-600" },
-    { id: "w2", name: "Product Hunters", members: "128 members", role: "Admin", initial: "P", color: "bg-teal-500" },
-    { id: "w3", name: "Friends Abroad", members: "23 members", role: "Member", initial: "F", color: "bg-sky-500" },
-    { id: "w4", name: "Gaming Squad", members: "11 members", role: "Member", initial: "G", color: "bg-rose-500" },
-  ],
-  Telegram: [
-    { id: "t1", name: "Nexus Devs", members: "892 subscribers", role: "Owner", initial: "N", color: "bg-blue-400" },
-    { id: "t2", name: "Crypto Signals", members: "5,640 subscribers", role: "Admin", initial: "C", color: "bg-cyan-500" },
-    { id: "t3", name: "Open Source Hub", members: "12,300 subscribers", role: "Member", initial: "O", color: "bg-indigo-500" },
-  ],
-  Slack: [
-    { id: "s1", name: "StartupBuilders", members: "342 members", role: "Owner", initial: "S", color: "bg-purple-700" },
-    { id: "s2", name: "Design Systems", members: "210 members", role: "Admin", initial: "D", color: "bg-fuchsia-600" },
-    { id: "s3", name: "Remote Workers", members: "1,800 members", role: "Member", initial: "R", color: "bg-slate-500" },
-    { id: "s4", name: "YC Alumni", members: "4,100 members", role: "Member", initial: "Y", color: "bg-orange-600" },
-  ],
-  Reddit: [
-    { id: "r1", name: "r/NexusBot", members: "6,200 members", role: "Owner", initial: "N", color: "bg-red-600" },
-    { id: "r2", name: "r/IndieHackers", members: "88,400 members", role: "Moderator" as any, role_display: "Admin", initial: "I", color: "bg-orange-500" },
-    { id: "r3", name: "r/webdev", members: "900K members", role: "Member", initial: "W", color: "bg-red-400" },
-  ],
-  Twitch: [
-    { id: "tw1", name: "NexusLive", members: "3,120 followers", role: "Owner", initial: "N", color: "bg-purple-600" },
-    { id: "tw2", name: "TechCrunchLive", members: "52,000 followers", role: "Admin", initial: "T", color: "bg-violet-700" },
-    { id: "tw3", name: "CodeWithMe", members: "8,900 followers", role: "Member", initial: "C", color: "bg-indigo-600" },
-  ],
-};
-
 const PLATFORMS = [
   {
     name: "Discord",
@@ -129,179 +77,12 @@ const PLATFORMS = [
   },
 ];
 
-type Selection =
-  | { kind: "server"; index: number }
-  | { kind: "group"; platformName: string; groupId: string; groupName: string };
-
-function roleBadge(role: string) {
-  const canManage = role === "Owner" || role === "Admin" || role === "Moderator";
-  const label = role === "Moderator" ? "Admin" : role;
-  return (
-    <span
-      className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full uppercase tracking-wide ${
-        role === "Owner"
-          ? "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-400"
-          : canManage
-          ? "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-400"
-          : "bg-secondary text-muted-foreground"
-      }`}
-    >
-      {label}
-    </span>
-  );
-}
-
-type GroupPickerProps = {
-  platform: (typeof PLATFORMS)[number];
-  onSelect: (groupId: string, groupName: string) => void;
-  onClose: () => void;
-  selectedGroupId: string | null;
-};
-
-function GroupPicker({ platform, onSelect, onClose, selectedGroupId }: GroupPickerProps) {
-  const groups = PLATFORM_GROUPS[platform.name] ?? [];
-  const canManage = (role: string) => role === "Owner" || role === "Admin" || role === "Moderator";
-  const [query, setQuery] = React.useState("");
-
-  const filtered = query.trim()
-    ? groups.filter((g) => g.name.toLowerCase().includes(query.trim().toLowerCase()))
-    : groups;
-
-  return (
-    <div className="mt-1 rounded-xl border border-primary/30 bg-card shadow-lg shadow-primary/10 overflow-hidden animate-in slide-in-from-top-2 duration-200">
-      {/* Header */}
-      <div className="flex items-center justify-between px-4 py-3 border-b border-border/50 bg-secondary/30">
-        <div className="flex items-center gap-2">
-          <div className={`w-7 h-7 rounded-lg ${platform.bg} ${platform.text} flex items-center justify-center flex-shrink-0`}>
-            <div className="scale-75">{platform.icon}</div>
-          </div>
-          <span className="text-sm font-semibold">Choose a {platform.name} group</span>
-        </div>
-        <button onClick={onClose} className="w-6 h-6 rounded-md hover:bg-secondary flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors">
-          <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M18 6L6 18M6 6l12 12" />
-          </svg>
-        </button>
-      </div>
-
-      {/* Search */}
-      <div className="px-3 py-2 border-b border-border/40 bg-background/60">
-        <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-secondary/60 border border-border/40 focus-within:border-primary/40 focus-within:bg-background transition-colors">
-          <svg className="w-3.5 h-3.5 text-muted-foreground flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-            <circle cx="11" cy="11" r="8" /><path d="M21 21l-4.35-4.35" />
-          </svg>
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={`Search ${platform.name} groups…`}
-            className="flex-1 text-xs bg-transparent outline-none placeholder:text-muted-foreground/60 text-foreground"
-            autoFocus
-          />
-          {query && (
-            <button onClick={() => setQuery("")} className="text-muted-foreground hover:text-foreground transition-colors">
-              <svg className="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M18 6L6 18M6 6l12 12" />
-              </svg>
-            </button>
-          )}
-        </div>
-      </div>
-
-      {/* Permission notice */}
-      <div className="px-4 py-2.5 bg-amber-50 dark:bg-amber-950/20 border-b border-amber-100 dark:border-amber-900/30 flex items-center gap-2">
-        <svg className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-        </svg>
-        <p className="text-xs text-amber-700 dark:text-amber-400">You must be an <strong>Owner</strong> or <strong>Admin</strong> to deploy Nexus.</p>
-      </div>
-
-      {/* Groups list */}
-      <div className="max-h-56 overflow-y-auto divide-y divide-border/40">
-        {filtered.length === 0 && (
-          <div className="flex flex-col items-center gap-1.5 py-6 text-center">
-            <svg className="w-8 h-8 text-muted-foreground/30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-              <circle cx="11" cy="11" r="8" /><path d="M21 21l-4.35-4.35" />
-            </svg>
-            <p className="text-sm font-medium text-muted-foreground">No groups found</p>
-            <p className="text-xs text-muted-foreground/60">Try a different name</p>
-          </div>
-        )}
-        {filtered.map((group) => {
-          const eligible = canManage(group.role);
-          const isSelected = selectedGroupId === group.id;
-          return (
-            <button
-              key={group.id}
-              disabled={!eligible}
-              onClick={() => eligible && onSelect(group.id, group.name)}
-              className={`flex items-center gap-3 w-full px-4 py-3 text-left transition-colors ${
-                !eligible
-                  ? "opacity-40 cursor-not-allowed"
-                  : isSelected
-                  ? "bg-primary/8"
-                  : "hover:bg-secondary/50"
-              }`}
-            >
-              <div className={`w-8 h-8 rounded-lg ${group.color} flex items-center justify-center flex-shrink-0`}>
-                <span className="text-white font-bold text-xs">{group.initial}</span>
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="text-sm font-semibold truncate">{group.name}</div>
-                <div className="text-xs text-muted-foreground">{group.members}</div>
-              </div>
-              <div className="flex items-center gap-2 flex-shrink-0">
-                {roleBadge(group.role)}
-                {!eligible && (
-                  <svg className="w-3.5 h-3.5 text-muted-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-                    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-                  </svg>
-                )}
-                {isSelected && eligible && (
-                  <svg className="w-4 h-4 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M20 6L9 17l-5-5" />
-                  </svg>
-                )}
-              </div>
-            </button>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
 export default function ServerSelect() {
   const navigate = useNavigate();
-  const [selection, setSelection] = useState<Selection | null>(null);
   const [openPlatform, setOpenPlatform] = useState<string | null>(null);
 
-  const isServerSelected = (i: number) => selection?.kind === "server" && selection.index === i;
-  const isGroupSelected = (platformName: string, groupId: string) =>
-    selection?.kind === "group" && selection.platformName === platformName && selection.groupId === groupId;
-
-  const selectedGroupIdFor = (platformName: string) =>
-    selection?.kind === "group" && selection.platformName === platformName ? selection.groupId : null;
-
-  const continueName =
-    selection?.kind === "server"
-      ? MY_SERVERS[selection.index].name
-      : selection?.kind === "group"
-      ? `${selection.platformName} · ${selection.groupName}`
-      : null;
-
   function handlePlatformClick(platformName: string) {
-    if (openPlatform === platformName) {
-      setOpenPlatform(null);
-    } else {
-      setOpenPlatform(platformName);
-    }
-  }
-
-  function handleGroupSelect(platformName: string, groupId: string, groupName: string) {
-    setSelection({ kind: "group", platformName, groupId, groupName });
-    setOpenPlatform(null);
+    setOpenPlatform((prev) => (prev === platformName ? null : platformName));
   }
 
   return (
@@ -322,65 +103,31 @@ export default function ServerSelect() {
             </svg>
           </div>
           <h1 className="text-2xl font-extrabold tracking-tight">Choose where to deploy Nexus</h1>
-          <p className="text-muted-foreground text-sm">Select a community you manage or a platform to connect.</p>
+          <p className="text-muted-foreground text-sm">Connect a platform below to get started.</p>
         </div>
 
-        {/* My servers */}
+        {/* No connected servers notice */}
+        <div className="flex flex-col items-center gap-2 py-5 px-4 rounded-xl border border-dashed border-border/60 bg-secondary/20 text-center">
+          <svg className="w-8 h-8 text-muted-foreground/40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+            <rect x="3" y="3" width="18" height="13" rx="3" />
+            <path d="M8 21l4-5 4 5" />
+          </svg>
+          <p className="text-sm font-semibold text-muted-foreground">No servers connected yet</p>
+          <p className="text-xs text-muted-foreground/60">Connect a platform below to link your communities.</p>
+        </div>
+
+        {/* Platforms */}
         <div>
-          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 px-1">Your connected servers</p>
+          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 px-1">Connect a platform</p>
           <div className="flex flex-col gap-2">
-            {MY_SERVERS.map((server, i) => (
-              <button
-                key={i}
-                onClick={() => { setSelection({ kind: "server", index: i }); setOpenPlatform(null); }}
-                className={`flex items-center gap-4 w-full px-4 py-3 rounded-xl border text-left transition-all duration-150 ${
-                  isServerSelected(i)
-                    ? "border-primary bg-primary/8 shadow-sm shadow-primary/20"
-                    : "border-border/50 bg-secondary/30 hover:bg-secondary/60 hover:border-border"
-                }`}
-              >
-                <div className={`w-10 h-10 rounded-xl ${server.color} flex items-center justify-center flex-shrink-0`}>
-                  <span className="text-white font-bold text-sm">{server.initial}</span>
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="font-semibold text-sm truncate">{server.name}</div>
-                  <div className="text-xs text-muted-foreground">{server.type} · {server.members}</div>
-                </div>
-                <div className="flex items-center gap-2 flex-shrink-0">
-                  {roleBadge(server.role)}
-                  {isServerSelected(i) && (
-                    <svg className="w-5 h-5 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M20 6L9 17l-5-5" />
-                    </svg>
-                  )}
-                </div>
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Divider */}
-        <div className="flex items-center gap-3">
-          <div className="flex-1 h-px bg-border/50" />
-          <span className="text-xs text-muted-foreground">or connect a platform</span>
-          <div className="flex-1 h-px bg-border/50" />
-        </div>
-
-        {/* Platforms grid */}
-        <div>
-          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2 px-1">Popular platforms</p>
-          <div className="flex flex-col gap-2">
-            {PLATFORMS.map((platform, i) => {
-              const hasGroupSelected = selection?.kind === "group" && selection.platformName === platform.name;
+            {PLATFORMS.map((platform) => {
               const isOpen = openPlatform === platform.name;
               return (
-                <div key={i}>
+                <div key={platform.name}>
                   <button
                     onClick={() => handlePlatformClick(platform.name)}
                     className={`flex items-center gap-3 px-4 py-3 rounded-xl border text-left transition-all duration-150 w-full ${
-                      hasGroupSelected
-                        ? "border-primary bg-primary/8 shadow-sm shadow-primary/20"
-                        : isOpen
+                      isOpen
                         ? "border-primary/60 bg-primary/5"
                         : "border-border/50 bg-secondary/30 hover:bg-secondary/60 hover:border-border"
                     }`}
@@ -390,34 +137,57 @@ export default function ServerSelect() {
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="font-semibold text-sm">{platform.name}</div>
-                      {hasGroupSelected && selection.kind === "group" ? (
-                        <div className="text-xs text-primary font-medium truncate">{selection.groupName}</div>
-                      ) : (
-                        <div className="text-xs text-muted-foreground truncate">{platform.tagline}</div>
-                      )}
+                      <div className="text-xs text-muted-foreground truncate">{platform.tagline}</div>
                     </div>
-                    <div className="flex items-center gap-1.5 flex-shrink-0">
-                      {hasGroupSelected && (
-                        <svg className="w-4 h-4 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                          <path d="M20 6L9 17l-5-5" />
-                        </svg>
-                      )}
-                      <svg
-                        className={`w-4 h-4 text-muted-foreground transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
-                        viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"
-                      >
-                        <path d="M6 9l6 6 6-6" />
-                      </svg>
-                    </div>
+                    <svg
+                      className={`w-4 h-4 text-muted-foreground transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
+                      viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"
+                    >
+                      <path d="M6 9l6 6 6-6" />
+                    </svg>
                   </button>
 
+                  {/* Expanded connect panel */}
                   {isOpen && (
-                    <GroupPicker
-                      platform={platform}
-                      selectedGroupId={selectedGroupIdFor(platform.name)}
-                      onSelect={(gId, gName) => handleGroupSelect(platform.name, gId, gName)}
-                      onClose={() => setOpenPlatform(null)}
-                    />
+                    <div className="mt-1 rounded-xl border border-primary/30 bg-card shadow-lg shadow-primary/10 overflow-hidden animate-in slide-in-from-top-2 duration-200">
+                      <div className="flex items-center justify-between px-4 py-3 border-b border-border/50 bg-secondary/30">
+                        <div className="flex items-center gap-2">
+                          <div className={`w-7 h-7 rounded-lg ${platform.bg} ${platform.text} flex items-center justify-center flex-shrink-0`}>
+                            <div className="scale-75">{platform.icon}</div>
+                          </div>
+                          <span className="text-sm font-semibold">Connect {platform.name}</span>
+                        </div>
+                        <button
+                          onClick={() => setOpenPlatform(null)}
+                          className="w-6 h-6 rounded-md hover:bg-secondary flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
+                        >
+                          <svg className="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M18 6L6 18M6 6l12 12" />
+                          </svg>
+                        </button>
+                      </div>
+
+                      <div className="flex flex-col items-center gap-3 px-6 py-8 text-center">
+                        <div className={`w-14 h-14 rounded-2xl ${platform.bg} ${platform.text} flex items-center justify-center shadow-lg`}>
+                          <div className="scale-125">{platform.icon}</div>
+                        </div>
+                        <div>
+                          <p className="text-sm font-semibold">Sign in with {platform.name}</p>
+                          <p className="text-xs text-muted-foreground mt-0.5">
+                            Authorize Nexus to access your {platform.name} communities.
+                          </p>
+                        </div>
+                        <Button
+                          size="sm"
+                          className={`mt-1 gap-2 font-semibold ${platform.bg} ${platform.text} hover:opacity-90 border-0`}
+                          onClick={() => {
+                            alert(`${platform.name} OAuth coming soon!`);
+                          }}
+                        >
+                          Connect {platform.name}
+                        </Button>
+                      </div>
+                    </div>
                   )}
                 </div>
               );
@@ -425,36 +195,15 @@ export default function ServerSelect() {
           </div>
         </div>
 
-        {/* Add new */}
-        <button className="flex items-center gap-4 w-full px-4 py-3 rounded-xl border border-dashed border-border/50 hover:border-primary/50 hover:bg-primary/5 transition-all duration-150 group">
-          <div className="w-10 h-10 rounded-xl bg-secondary flex items-center justify-center flex-shrink-0 group-hover:bg-primary/10 transition-colors">
-            <svg className="w-5 h-5 text-muted-foreground group-hover:text-primary transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M12 5v14M5 12h14" />
-            </svg>
-          </div>
-          <div>
-            <div className="font-semibold text-sm text-muted-foreground group-hover:text-foreground transition-colors">Add a custom server or app</div>
-            <div className="text-xs text-muted-foreground/60">Connect any community via webhook or API</div>
-          </div>
-        </button>
-
-        {/* Continue */}
-        <Button
-          variant="default"
-          size="lg"
-          disabled={selection === null}
-          onClick={() => navigate("/dashboard")}
-          className="w-full h-12 font-bold shadow-lg shadow-primary/20 hover:shadow-primary/40 disabled:opacity-40 transition-all"
-        >
-          {continueName ? `Continue with ${continueName}` : "Select a destination to continue"}
-        </Button>
-
-        <button
-          onClick={() => navigate("/")}
-          className="text-sm text-muted-foreground hover:text-foreground transition-colors text-center"
-        >
-          Back to home
-        </button>
+        {/* Footer nav */}
+        <div className="flex items-center justify-between pt-1">
+          <button
+            onClick={() => navigate("/")}
+            className="text-sm text-muted-foreground hover:text-foreground transition-colors"
+          >
+            ← Back
+          </button>
+        </div>
       </main>
     </div>
   );
