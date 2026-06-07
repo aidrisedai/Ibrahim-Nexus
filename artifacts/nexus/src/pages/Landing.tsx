@@ -61,7 +61,7 @@ export default function Landing() {
             variant="outline" 
             size="lg" 
             className="w-full sm:w-auto h-14 px-8 text-base font-semibold border-border/50 bg-background/50 backdrop-blur-sm hover:bg-secondary transition-all"
-            onClick={() => navigate('/select')}
+            onClick={() => navigate('/login')}
           >
             Sign In
           </Button>
@@ -70,18 +70,18 @@ export default function Landing() {
             variant="default" 
             size="lg" 
             className="w-full sm:w-auto h-14 px-10 text-base font-bold shadow-xl shadow-primary/25 hover:scale-105 hover:shadow-primary/40 transition-all duration-300"
-            onClick={() => navigate('/checkout')}
+            onClick={() => navigate('/signup')}
           >
-            Start 3-Day Free Trial
+            Create Account
           </Button>
 
           <Button 
             variant="ghost" 
             size="lg" 
             className="w-full sm:w-auto h-14 px-8 text-base font-semibold hover:bg-secondary/80 transition-all"
-            onClick={() => navigate('/select')}
+            onClick={() => navigate('/checkout')}
           >
-            Login
+            Start Free Trial
           </Button>
         </div>
         
