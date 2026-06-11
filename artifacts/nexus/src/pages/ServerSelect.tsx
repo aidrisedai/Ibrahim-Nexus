@@ -14,6 +14,7 @@ const PLATFORMS = [
     ),
     bg: "bg-[#5865F2]",
     text: "text-white",
+    supported: true,
   },
   {
     name: "WhatsApp",
@@ -26,6 +27,7 @@ const PLATFORMS = [
     ),
     bg: "bg-[#25D366]",
     text: "text-white",
+    supported: false,
   },
   {
     name: "Telegram",
@@ -38,6 +40,7 @@ const PLATFORMS = [
     ),
     bg: "bg-[#26A5E4]",
     text: "text-white",
+    supported: false,
   },
   {
     name: "Slack",
@@ -50,6 +53,7 @@ const PLATFORMS = [
     ),
     bg: "bg-[#4A154B]",
     text: "text-white",
+    supported: false,
   },
   {
     name: "Reddit",
@@ -62,6 +66,7 @@ const PLATFORMS = [
     ),
     bg: "bg-[#FF4500]",
     text: "text-white",
+    supported: false,
   },
   {
     name: "Twitch",
@@ -74,6 +79,7 @@ const PLATFORMS = [
     ),
     bg: "bg-[#9146FF]",
     text: "text-white",
+    supported: false,
   },
 ];
 
@@ -83,6 +89,10 @@ export default function ServerSelect() {
 
   function handlePlatformClick(platformName: string) {
     setOpenPlatform((prev) => (prev === platformName ? null : platformName));
+  }
+
+  function handleConnectDiscord() {
+    window.location.href = "/api/auth/discord";
   }
 
   return (
@@ -136,7 +146,12 @@ export default function ServerSelect() {
                       {platform.icon}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <div className="font-semibold text-sm">{platform.name}</div>
+                      <div className="flex items-center gap-2">
+                        <span className="font-semibold text-sm">{platform.name}</span>
+                        {platform.supported && (
+                          <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-primary/15 text-primary">Available</span>
+                        )}
+                      </div>
                       <div className="text-xs text-muted-foreground truncate">{platform.tagline}</div>
                     </div>
                     <svg
@@ -177,15 +192,24 @@ export default function ServerSelect() {
                             Authorize Nexus to access your {platform.name} communities.
                           </p>
                         </div>
-                        <Button
-                          size="sm"
-                          className={`mt-1 gap-2 font-semibold ${platform.bg} ${platform.text} hover:opacity-90 border-0`}
-                          onClick={() => {
-                            alert(`${platform.name} OAuth coming soon!`);
-                          }}
-                        >
-                          Connect {platform.name}
-                        </Button>
+                        {platform.supported ? (
+                          <Button
+                            size="sm"
+                            className={`mt-1 gap-2 font-semibold ${platform.bg} ${platform.text} hover:opacity-90 border-0`}
+                            onClick={handleConnectDiscord}
+                          >
+                            Connect {platform.name}
+                          </Button>
+                        ) : (
+                          <div className="mt-1 flex flex-col items-center gap-1">
+                            <span className="text-xs font-medium px-3 py-1.5 rounded-lg bg-secondary text-muted-foreground">
+                              Coming soon
+                            </span>
+                            <p className="text-xs text-muted-foreground/60 mt-1">
+                              {platform.name} integration is on our roadmap.
+                            </p>
+                          </div>
+                        )}
                       </div>
                     </div>
                   )}
