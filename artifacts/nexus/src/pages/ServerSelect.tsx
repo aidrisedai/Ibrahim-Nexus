@@ -92,7 +92,7 @@ export default function ServerSelect() {
   }
 
   function handleConnectDiscord() {
-    window.location.href = "/api/auth/discord";
+    window.open("/api/auth/discord", "_top");
   }
 
   return (
