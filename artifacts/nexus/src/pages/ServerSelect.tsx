@@ -92,7 +92,7 @@ export default function ServerSelect() {
   }
 
   function handleConnectDiscord() {
-    window.open("/api/auth/discord", "_top");
+    window.open("/api/auth/discord", "_blank", "noopener");
   }
 
   return (
