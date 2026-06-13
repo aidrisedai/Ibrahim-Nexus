@@ -1,6 +1,9 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+import { Copy, Check } from "lucide-react";
+
+const DISCORD_REDIRECT_URI = `${window.location.origin}/api/auth/discord/callback`;
 
 const PLATFORMS = [
   {
@@ -86,6 +89,7 @@ const PLATFORMS = [
 export default function ServerSelect() {
   const navigate = useNavigate();
   const [openPlatform, setOpenPlatform] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
 
   function handlePlatformClick(platformName: string) {
     setOpenPlatform((prev) => (prev === platformName ? null : platformName));
@@ -93,6 +97,12 @@ export default function ServerSelect() {
 
   function handleConnectDiscord() {
     window.open("/api/auth/discord", "_blank", "noopener");
+  }
+
+  function copyRedirectUri() {
+    navigator.clipboard.writeText(DISCORD_REDIRECT_URI).catch(() => {});
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
   }
 
   return (
@@ -193,13 +203,43 @@ export default function ServerSelect() {
                           </p>
                         </div>
                         {platform.supported ? (
-                          <Button
-                            size="sm"
-                            className={`mt-1 gap-2 font-semibold ${platform.bg} ${platform.text} hover:opacity-90 border-0`}
-                            onClick={handleConnectDiscord}
-                          >
-                            Connect {platform.name}
-                          </Button>
+                          <div className="flex flex-col items-center gap-3 w-full mt-1">
+                            <Button
+                              size="sm"
+                              className={`gap-2 font-semibold ${platform.bg} ${platform.text} hover:opacity-90 border-0`}
+                              onClick={handleConnectDiscord}
+                            >
+                              Connect {platform.name}
+                            </Button>
+                            <div className="w-full rounded-lg border border-border/60 bg-secondary/30 p-3 text-left">
+                              <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide mb-1.5">
+                                Step 1 — Add this redirect URI in your{" "}
+                                <a
+                                  href="https://discord.com/developers/applications"
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="text-primary underline underline-offset-2"
+                                >
+                                  Discord app
+                                </a>
+                              </p>
+                              <div className="flex items-center gap-2">
+                                <code className="flex-1 text-[10px] text-foreground/80 break-all leading-relaxed">
+                                  {DISCORD_REDIRECT_URI}
+                                </code>
+                                <button
+                                  onClick={copyRedirectUri}
+                                  className="flex-shrink-0 p-1.5 rounded-md hover:bg-secondary transition-colors text-muted-foreground hover:text-foreground"
+                                  title="Copy redirect URI"
+                                >
+                                  {copied ? <Check className="w-3.5 h-3.5 text-green-500" /> : <Copy className="w-3.5 h-3.5" />}
+                                </button>
+                              </div>
+                            </div>
+                            <p className="text-[10px] text-muted-foreground/60">
+                              Step 2 — Click Connect above to authorize
+                            </p>
+                          </div>
                         ) : (
                           <div className="mt-1 flex flex-col items-center gap-1">
                             <span className="text-xs font-medium px-3 py-1.5 rounded-lg bg-secondary text-muted-foreground">
