@@ -5,6 +5,7 @@ import authRouter from "./auth";
 import chatRouter from "./chat";
 import friendsRouter from "./friends";
 import discordRouter from "./discord";
+import rulesRouter from "./rules";
 
 const router: IRouter = Router();
 
@@ -14,5 +15,6 @@ router.use(chatRouter);
 router.use(friendsRouter);
 router.use(stripeRouter);
 router.use(discordRouter);
+router.use(rulesRouter);
 
 export default router;
