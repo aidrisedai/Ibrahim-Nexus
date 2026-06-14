@@ -52,7 +52,7 @@ export default function DiscordGuilds() {
         const data = await res.json().catch(() => ({}));
         throw new Error(data.error ?? "Failed to connect server");
       }
-      navigate("/dashboard");
+      navigate("/dashboard/moderation?setup=1");
     } catch (err: any) {
       setError(err.message);
       setSelecting(null);

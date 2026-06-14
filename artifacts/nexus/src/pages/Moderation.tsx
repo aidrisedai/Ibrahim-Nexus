@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback } from "react";
+import { useSearchParams, useNavigate } from "react-router-dom";
 import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -18,7 +19,7 @@ import {
   DialogTitle,
   DialogFooter,
 } from "@/components/ui/dialog";
-import { Plus, Pencil, Trash2, ShieldAlert, Save, GripVertical } from "lucide-react";
+import { Plus, Pencil, Trash2, ShieldAlert, Save, GripVertical, ArrowRight, CheckCircle2 } from "lucide-react";
 
 const MOD_FEATURES = [
   { id: "spam", title: "Spam Detection", desc: "Automatically delete rapidly repeated messages.", defaultEnabled: true },
@@ -63,6 +64,10 @@ function ordinal(n: number) {
 }
 
 export default function Moderation() {
+  const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const isSetup = searchParams.get("setup") === "1";
+
   const [toggles, setToggles] = useState<Record<string, boolean>>(
     Object.fromEntries(MOD_FEATURES.map((f) => [f.id, f.defaultEnabled]))
   );
@@ -193,6 +198,23 @@ export default function Moderation() {
 
   return (
     <div className="space-y-10 animate-in fade-in slide-in-from-bottom-4 duration-500 max-w-4xl">
+      {isSetup && (
+        <div className="rounded-xl border border-primary/30 bg-primary/5 p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <CheckCircle2 className="w-5 h-5 text-primary mt-0.5 shrink-0" />
+            <div>
+              <p className="font-semibold text-sm">Server connected! Next: set your rules &amp; punishments</p>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                Define what members must follow and what happens when they break a rule. When you're ready, continue to payment.
+              </p>
+            </div>
+          </div>
+          <Button onClick={() => navigate("/checkout")} className="gap-2 shrink-0">
+            Continue to Payment <ArrowRight className="w-4 h-4" />
+          </Button>
+        </div>
+      )}
+
       <div>
         <h1 className="text-3xl font-bold tracking-tight">Moderation</h1>
         <p className="text-muted-foreground mt-1">Keep your community safe with automated filters, rules, and punishments.</p>
