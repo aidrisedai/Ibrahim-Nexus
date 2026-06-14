@@ -17,6 +17,7 @@ interface ConnectedGuild {
   guildId?: string;
   guildName?: string;
   guildIcon?: string | null;
+  memberCount?: number | null;
 }
 
 export default function DashboardLayout() {
@@ -64,7 +65,11 @@ export default function DashboardLayout() {
               </div>
               <div className="min-w-0">
                 <p className="text-xs font-semibold truncate">{guild.guildName}</p>
-                <p className="text-[10px] text-muted-foreground">Discord</p>
+                <p className="text-[10px] text-muted-foreground">
+                  {guild.memberCount != null
+                    ? `${guild.memberCount.toLocaleString()} members`
+                    : "Discord"}
+                </p>
               </div>
             </div>
           )}
