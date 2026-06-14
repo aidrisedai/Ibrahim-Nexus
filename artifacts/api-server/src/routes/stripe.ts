@@ -1,6 +1,8 @@
 import { Router, type IRouter } from 'express';
 import { storage } from '../storage';
 import { stripeService } from '../stripeService';
+import { db, users } from '@workspace/db';
+import { eq } from 'drizzle-orm';
 
 const router: IRouter = Router();
 
@@ -29,33 +31,62 @@ router.get('/stripe/products', async (_req, res) => {
 
 // Create a Stripe Checkout session
 router.post('/stripe/checkout', async (req, res) => {
-  const { priceId, email } = req.body as { priceId: string; email: string };
+  try {
+    const { priceId, email } = req.body as { priceId: string; email: string };
 
-  if (!priceId || !email) {
-    return res.status(400).json({ error: 'priceId and email are required' });
+    if (!priceId || !email) {
+      return res.status(400).json({ error: 'priceId and email are required' });
+    }
+
+    const sessionUserId: string | undefined = (req.session as any).userId;
+
+    // 1. If the caller is already logged in, use their record
+    // 2. Otherwise look up by email
+    // 3. Otherwise create a fresh user
+    let user = sessionUserId
+      ? await storage.getUser(sessionUserId)
+      : null;
+
+    if (!user) {
+      const [byEmail] = await db.select().from(users).where(eq(users.email, email.trim().toLowerCase())).limit(1);
+      user = byEmail ?? null;
+    }
+
+    if (!user) {
+      const [newUser] = await db.insert(users).values({
+        id: crypto.randomUUID(),
+        email: email.trim().toLowerCase(),
+      }).returning();
+      user = newUser;
+    } else if (!user.email) {
+      // Attach email to existing Discord-only account
+      const [updated] = await db.update(users)
+        .set({ email: email.trim().toLowerCase() })
+        .where(eq(users.id, user.id))
+        .returning();
+      user = updated;
+    }
+
+    // Create or reuse Stripe customer
+    let customerId = user.stripeCustomerId;
+    if (!customerId) {
+      const customer = await stripeService.createCustomer(email.trim(), user.id);
+      user = await storage.updateUserStripeInfo(user.id, { stripeCustomerId: customer.id });
+      customerId = customer.id!;
+    }
+
+    const host = `${req.protocol}://${req.get('host')}`;
+    const session = await stripeService.createCheckoutSession(
+      customerId,
+      priceId,
+      `${host}/checkout/success`,
+      `${host}/checkout`
+    );
+
+    res.json({ url: session.url });
+  } catch (err: any) {
+    res.status(500).json({ error: err?.message ?? 'Checkout failed. Please try again.' });
   }
-
-  // Upsert a user record keyed by email
-  const userId = Buffer.from(email).toString('base64');
-  let user = await storage.upsertUser({ id: userId, email });
-
-  // Create or reuse Stripe customer
-  let customerId = user.stripeCustomerId;
-  if (!customerId) {
-    const customer = await stripeService.createCustomer(email, userId);
-    user = await storage.updateUserStripeInfo(userId, { stripeCustomerId: customer.id });
-    customerId = customer.id;
-  }
-
-  const host = `${req.protocol}://${req.get('host')}`;
-  const session = await stripeService.createCheckoutSession(
-    customerId,
-    priceId,
-    `${host}/checkout/success`,
-    `${host}/`
-  );
-
-  res.json({ url: session.url });
 });
 
 // Debug: check what env vars the server process sees for Stripe auth
