@@ -60,7 +60,7 @@ export default function Checkout() {
             </svg>
           </div>
           <h1 className="text-2xl font-extrabold tracking-tight">Start your free trial</h1>
-          <p className="text-muted-foreground text-sm">3 days free, then <span className="font-semibold text-foreground">$3.00/month</span>. Cancel anytime.</p>
+          <p className="text-muted-foreground text-sm">7 days free, then <span className="font-semibold text-foreground">$3.00/month</span>. Cancel anytime.</p>
         </div>
 
         {/* Plan card */}
