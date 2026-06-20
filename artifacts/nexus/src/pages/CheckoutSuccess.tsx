@@ -1,9 +1,13 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { Button } from "@/components/ui/button";
 
 export default function CheckoutSuccess() {
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const t = setTimeout(() => navigate("/dashboard/monitor"), 1800);
+    return () => clearTimeout(t);
+  }, [navigate]);
 
   return (
     <div className="min-h-[100dvh] w-full flex flex-col items-center justify-center bg-background text-foreground relative overflow-hidden">
@@ -18,21 +22,9 @@ export default function CheckoutSuccess() {
         </div>
         <div className="space-y-2">
           <h1 className="text-2xl font-extrabold tracking-tight">You're in!</h1>
-          <p className="text-muted-foreground text-sm">Your 3-day free trial has started. Welcome to Nexus.</p>
+          <p className="text-muted-foreground text-sm">Your 7-day free trial has started. Taking you to your dashboard…</p>
         </div>
-        <Button
-          size="lg"
-          className="w-full h-12 font-bold shadow-lg shadow-primary/20"
-          onClick={() => navigate("/select")}
-        >
-          Set up your first server
-        </Button>
-        <button
-          onClick={() => navigate("/")}
-          className="text-sm text-muted-foreground hover:text-foreground transition-colors"
-        >
-          Back to home
-        </button>
+        <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
       </main>
     </div>
   );

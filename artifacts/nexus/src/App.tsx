@@ -15,6 +15,7 @@ import Moderation from "./pages/Moderation";
 import Welcome from "./pages/Welcome";
 import Settings from "./pages/Settings";
 import Team from "./pages/Team";
+import Monitor from "./pages/Monitor";
 
 function App() {
   return (
@@ -31,6 +32,7 @@ function App() {
         <Route path="chat" element={<Chat />} />
         <Route path="commands" element={<Commands />} />
         <Route path="moderation" element={<Moderation />} />
+        <Route path="monitor" element={<Monitor />} />
         <Route path="welcome" element={<Welcome />} />
         <Route path="settings" element={<Settings />} />
         <Route path="team" element={<Team />} />

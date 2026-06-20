@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
-import { LayoutDashboard, Terminal, Shield, MessageSquare, Settings as SettingsIcon, Users, Hash } from "lucide-react";
+import { LayoutDashboard, Terminal, Shield, MessageSquare, Settings as SettingsIcon, Users, Hash, Activity } from "lucide-react";
 
 const NAV_LINKS = [
   { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
+  { name: "Monitor", href: "/dashboard/monitor", icon: Activity },
   { name: "Chat", href: "/dashboard/chat", icon: Hash },
   { name: "Commands", href: "/dashboard/commands", icon: Terminal },
   { name: "Moderation", href: "/dashboard/moderation", icon: Shield },
