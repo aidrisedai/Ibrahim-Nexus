@@ -99,7 +99,7 @@ router.get('/stripe/status', async (req, res) => {
     if (!user) return res.json({ loggedIn: false });
 
     if (!user.stripeSubscriptionId) {
-      return res.json({ loggedIn: true, hasSubscription: false });
+      return res.json({ loggedIn: true, hasSubscription: false, email: user.email ?? null });
     }
 
     const stripe = await (await import('../stripeClient')).getUncachableStripeClient();
@@ -110,7 +110,7 @@ router.get('/stripe/status', async (req, res) => {
     const onTrial = sub.status === 'trialing';
     const hasPaymentMethod = !!(sub.default_payment_method);
 
-    res.json({ loggedIn: true, hasSubscription: true, onTrial, hasPaymentMethod, status: sub.status });
+    res.json({ loggedIn: true, hasSubscription: true, onTrial, hasPaymentMethod, status: sub.status, email: user.email ?? null });
   } catch (err: any) {
     res.json({ loggedIn: true, hasSubscription: false });
   }

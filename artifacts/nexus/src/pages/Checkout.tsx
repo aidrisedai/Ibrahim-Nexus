@@ -8,6 +8,7 @@ interface StripeStatus {
   onTrial?: boolean;
   hasPaymentMethod?: boolean;
   status?: string;
+  email?: string | null;
 }
 
 const FEATURES = ["Auto moderation", "Custom commands", "Welcome messages", "Role management", "Team collaboration"];
@@ -23,13 +24,17 @@ export default function Checkout() {
   useEffect(() => {
     fetch("/api/stripe/status", { credentials: "include" })
       .then((r) => r.json())
-      .then(setStripeStatus)
+      .then((data: StripeStatus) => {
+        setStripeStatus(data);
+        if (data.email) setEmail(data.email);
+      })
       .catch(() => setStripeStatus({ loggedIn: false }))
       .finally(() => setStatusLoading(false));
   }, []);
 
   const needsCard = stripeStatus?.loggedIn && stripeStatus?.onTrial && !stripeStatus?.hasPaymentMethod;
   const alreadyActive = stripeStatus?.loggedIn && stripeStatus?.hasSubscription && !stripeStatus?.onTrial;
+  const loggedInWithEmail = stripeStatus?.loggedIn && !!stripeStatus?.email;
 
   async function handleAddCard() {
     setLoading(true);
@@ -45,6 +50,37 @@ export default function Checkout() {
       }
       const { url } = await r.json();
       window.location.href = url;
+    } catch (err: any) {
+      setError(err.message ?? "Something went wrong.");
+      setLoading(false);
+    }
+  }
+
+  async function startCheckout() {
+    if (!email.trim()) return;
+    setLoading(true);
+    setError(null);
+    try {
+      const productsRes = await fetch("/api/stripe/products");
+      if (!productsRes.ok) throw new Error("Could not load products. Please try again.");
+      const { data: products } = await productsRes.json();
+
+      const priceId = products?.[0]?.prices?.[0]?.id;
+      if (!priceId) throw new Error("No active plan found. Please contact support.");
+
+      const sessionRes = await fetch("/api/stripe/checkout", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ priceId, email: email.trim() }),
+      });
+      if (!sessionRes.ok) {
+        const d = await sessionRes.json();
+        throw new Error(d.error ?? "Could not start checkout. Please try again.");
+      }
+      const { url } = await sessionRes.json();
+      if (url) window.location.href = url;
+      else throw new Error("No checkout URL returned.");
     } catch (err: any) {
       setError(err.message ?? "Something went wrong.");
       setLoading(false);
@@ -169,6 +205,15 @@ export default function Checkout() {
                 className="w-full h-12 font-bold"
               >
                 Go to dashboard
+              </Button>
+            ) : loggedInWithEmail ? (
+              <Button
+                size="lg"
+                onClick={startCheckout}
+                disabled={loading}
+                className="w-full h-12 font-bold shadow-lg shadow-primary/20 hover:shadow-primary/40 disabled:opacity-50 transition-all"
+              >
+                {loading ? "Loading…" : "Continue"}
               </Button>
             ) : (
               <form onSubmit={handleCheckout} className="flex flex-col gap-3">
