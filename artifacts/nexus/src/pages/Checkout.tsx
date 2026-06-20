@@ -192,7 +192,7 @@ export default function Checkout() {
                   disabled={loading || !email.trim()}
                   className="w-full h-12 font-bold shadow-lg shadow-primary/20 hover:shadow-primary/40 disabled:opacity-50 transition-all"
                 >
-                  {loading ? "Redirecting to checkout…" : "Start free trial — no card needed"}
+                  {loading ? "Loading…" : "Continue"}
                 </Button>
               </form>
             )}
