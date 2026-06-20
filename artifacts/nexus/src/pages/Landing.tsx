@@ -81,7 +81,7 @@ export default function Landing() {
             className="w-full sm:w-auto h-14 px-8 text-base font-semibold border-border bg-background/50 backdrop-blur-sm hover:bg-secondary transition-all"
             onClick={() => navigate('/discord/guilds')}
           >
-            Get Started
+            Start Free Trial
           </Button>
         </div>
         
