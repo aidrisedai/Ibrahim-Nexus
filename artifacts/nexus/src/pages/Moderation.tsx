@@ -209,8 +209,8 @@ export default function Moderation() {
               </p>
             </div>
           </div>
-          <Button onClick={() => navigate("/checkout")} className="gap-2 shrink-0">
-            Continue to Payment <ArrowRight className="w-4 h-4" />
+          <Button onClick={() => navigate("/dashboard/monitor")} className="gap-2 shrink-0">
+            Continue <ArrowRight className="w-4 h-4" />
           </Button>
         </div>
       )}
