@@ -56,23 +56,18 @@ export default function Checkout() {
     }
   }
 
-  async function startCheckout() {
+  const PRICE_ID = "price_1TfU4B2ez9QJdFayK41Od9jJ";
+
+  async function runCheckout() {
     if (!email.trim()) return;
     setLoading(true);
     setError(null);
     try {
-      const productsRes = await fetch("/api/stripe/products");
-      if (!productsRes.ok) throw new Error("Could not load products. Please try again.");
-      const { data: products } = await productsRes.json();
-
-      const priceId = products?.[0]?.prices?.[0]?.id;
-      if (!priceId) throw new Error("No active plan found. Please contact support.");
-
       const sessionRes = await fetch("/api/stripe/checkout", {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ priceId, email: email.trim() }),
+        body: JSON.stringify({ priceId: PRICE_ID, email: email.trim() }),
       });
       if (!sessionRes.ok) {
         const d = await sessionRes.json();
@@ -87,36 +82,11 @@ export default function Checkout() {
     }
   }
 
+  function startCheckout() { runCheckout(); }
+
   async function handleCheckout(e: React.FormEvent) {
     e.preventDefault();
-    if (!email.trim()) return;
-    setLoading(true);
-    setError(null);
-    try {
-      const productsRes = await fetch("/api/stripe/products");
-      if (!productsRes.ok) throw new Error("Could not load products. Please try again.");
-      const { data: products } = await productsRes.json();
-
-      const priceId = products?.[0]?.prices?.[0]?.id;
-      if (!priceId) throw new Error("No active plan found. Please contact support.");
-
-      const sessionRes = await fetch("/api/stripe/checkout", {
-        method: "POST",
-        credentials: "include",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ priceId, email: email.trim() }),
-      });
-      if (!sessionRes.ok) {
-        const d = await sessionRes.json();
-        throw new Error(d.error ?? "Could not start checkout. Please try again.");
-      }
-      const { url } = await sessionRes.json();
-      if (url) window.location.href = url;
-      else throw new Error("No checkout URL returned.");
-    } catch (err: any) {
-      setError(err.message ?? "Something went wrong.");
-      setLoading(false);
-    }
+    runCheckout();
   }
 
   return (
