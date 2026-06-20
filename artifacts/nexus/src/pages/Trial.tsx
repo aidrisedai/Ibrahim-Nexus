@@ -25,7 +25,7 @@ export default function Trial() {
         setLoading(false);
         return;
       }
-      navigate("/dashboard/moderation?setup=1");
+      navigate("/discord/guilds");
     } catch {
       setError("Network error. Please try again.");
       setLoading(false);
