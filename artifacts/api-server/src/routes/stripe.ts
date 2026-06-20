@@ -89,6 +89,50 @@ router.post('/stripe/checkout', async (req, res) => {
   }
 });
 
+// Get current user's subscription status
+router.get('/stripe/status', async (req, res) => {
+  try {
+    const sessionUserId: string | undefined = (req.session as any).userId;
+    if (!sessionUserId) return res.json({ loggedIn: false });
+
+    const user = await storage.getUser(sessionUserId);
+    if (!user) return res.json({ loggedIn: false });
+
+    if (!user.stripeSubscriptionId) {
+      return res.json({ loggedIn: true, hasSubscription: false });
+    }
+
+    const stripe = await (await import('../stripeClient')).getUncachableStripeClient();
+    const sub = await stripe.subscriptions.retrieve(user.stripeSubscriptionId, {
+      expand: ['default_payment_method'],
+    });
+
+    const onTrial = sub.status === 'trialing';
+    const hasPaymentMethod = !!(sub.default_payment_method);
+
+    res.json({ loggedIn: true, hasSubscription: true, onTrial, hasPaymentMethod, status: sub.status });
+  } catch (err: any) {
+    res.json({ loggedIn: true, hasSubscription: false });
+  }
+});
+
+// Create a Stripe Billing Portal session to manage payment methods
+router.post('/stripe/portal', async (req, res) => {
+  try {
+    const sessionUserId: string | undefined = (req.session as any).userId;
+    if (!sessionUserId) return res.status(401).json({ error: 'Not authenticated.' });
+
+    const user = await storage.getUser(sessionUserId);
+    if (!user?.stripeCustomerId) return res.status(400).json({ error: 'No Stripe customer found.' });
+
+    const host = `${req.protocol}://${req.get('host')}`;
+    const session = await stripeService.createPortalSession(user.stripeCustomerId, `${host}/checkout/success`);
+    res.json({ url: session.url });
+  } catch (err: any) {
+    res.status(500).json({ error: err?.message ?? 'Failed to open billing portal.' });
+  }
+});
+
 // Debug: check what env vars the server process sees for Stripe auth
 router.get('/stripe/debug-env', (_req, res) => {
   res.json({

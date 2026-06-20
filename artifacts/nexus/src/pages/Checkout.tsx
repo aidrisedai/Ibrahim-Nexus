@@ -1,43 +1,82 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
+
+interface StripeStatus {
+  loggedIn: boolean;
+  hasSubscription?: boolean;
+  onTrial?: boolean;
+  hasPaymentMethod?: boolean;
+  status?: string;
+}
+
+const FEATURES = ["Auto moderation", "Custom commands", "Welcome messages", "Role management", "Team collaboration"];
 
 export default function Checkout() {
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [stripeStatus, setStripeStatus] = useState<StripeStatus | null>(null);
+  const [statusLoading, setStatusLoading] = useState(true);
+
+  useEffect(() => {
+    fetch("/api/stripe/status", { credentials: "include" })
+      .then((r) => r.json())
+      .then(setStripeStatus)
+      .catch(() => setStripeStatus({ loggedIn: false }))
+      .finally(() => setStatusLoading(false));
+  }, []);
+
+  const needsCard = stripeStatus?.loggedIn && stripeStatus?.onTrial && !stripeStatus?.hasPaymentMethod;
+  const alreadyActive = stripeStatus?.loggedIn && stripeStatus?.hasSubscription && !stripeStatus?.onTrial;
+
+  async function handleAddCard() {
+    setLoading(true);
+    setError(null);
+    try {
+      const r = await fetch("/api/stripe/portal", {
+        method: "POST",
+        credentials: "include",
+      });
+      if (!r.ok) {
+        const d = await r.json();
+        throw new Error(d.error ?? "Failed to open billing portal.");
+      }
+      const { url } = await r.json();
+      window.location.href = url;
+    } catch (err: any) {
+      setError(err.message ?? "Something went wrong.");
+      setLoading(false);
+    }
+  }
 
   async function handleCheckout(e: React.FormEvent) {
     e.preventDefault();
     if (!email.trim()) return;
     setLoading(true);
     setError(null);
-
     try {
-      // Fetch the Nexus Monthly product + price
       const productsRes = await fetch("/api/stripe/products");
       if (!productsRes.ok) throw new Error("Could not load products. Please try again.");
       const { data: products } = await productsRes.json();
 
-      const product = products?.[0];
-      const priceId = product?.prices?.[0]?.id;
+      const priceId = products?.[0]?.prices?.[0]?.id;
       if (!priceId) throw new Error("No active plan found. Please contact support.");
 
-      // Create checkout session
       const sessionRes = await fetch("/api/stripe/checkout", {
         method: "POST",
+        credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ priceId, email: email.trim() }),
       });
-      if (!sessionRes.ok) throw new Error("Could not start checkout. Please try again.");
-      const { url } = await sessionRes.json();
-
-      if (url) {
-        window.location.href = url;
-      } else {
-        throw new Error("No checkout URL returned.");
+      if (!sessionRes.ok) {
+        const d = await sessionRes.json();
+        throw new Error(d.error ?? "Could not start checkout. Please try again.");
       }
+      const { url } = await sessionRes.json();
+      if (url) window.location.href = url;
+      else throw new Error("No checkout URL returned.");
     } catch (err: any) {
       setError(err.message ?? "Something went wrong.");
       setLoading(false);
@@ -59,8 +98,27 @@ export default function Checkout() {
               <circle cx="15.5" cy="9.5" r="1" fill="white" stroke="none" />
             </svg>
           </div>
-          <h1 className="text-2xl font-extrabold tracking-tight">Start your free trial</h1>
-          <p className="text-muted-foreground text-sm">7 days free, then <span className="font-semibold text-foreground">$3.00/month</span>. Cancel anytime.</p>
+
+          {statusLoading ? (
+            <div className="h-10 flex items-center justify-center">
+              <div className="w-5 h-5 rounded-full border-2 border-primary border-t-transparent animate-spin" />
+            </div>
+          ) : needsCard ? (
+            <>
+              <h1 className="text-2xl font-extrabold tracking-tight">Add your payment method</h1>
+              <p className="text-muted-foreground text-sm">Your 7-day free trial is active. Add a card now — you won't be charged until the trial ends.</p>
+            </>
+          ) : alreadyActive ? (
+            <>
+              <h1 className="text-2xl font-extrabold tracking-tight">Subscription active</h1>
+              <p className="text-muted-foreground text-sm">You already have an active Nexus subscription.</p>
+            </>
+          ) : (
+            <>
+              <h1 className="text-2xl font-extrabold tracking-tight">Start your free trial</h1>
+              <p className="text-muted-foreground text-sm">7 days free, then <span className="font-semibold text-foreground">$3.00/month</span>. Cancel anytime.</p>
+            </>
+          )}
         </div>
 
         {/* Plan card */}
@@ -76,7 +134,7 @@ export default function Checkout() {
             </div>
           </div>
           <ul className="space-y-1.5 pt-1">
-            {["Auto moderation", "Custom commands", "Welcome messages", "Role management", "Team collaboration"].map((f) => (
+            {FEATURES.map((f) => (
               <li key={f} className="flex items-center gap-2 text-sm text-muted-foreground">
                 <svg className="w-4 h-4 text-primary flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M20 6L9 17l-5-5" />
@@ -87,41 +145,62 @@ export default function Checkout() {
           </ul>
         </div>
 
-        {/* Checkout form */}
-        <form onSubmit={handleCheckout} className="flex flex-col gap-3">
-          <div>
-            <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide block mb-1.5">
-              Email address
-            </label>
-            <input
-              type="email"
-              required
-              placeholder="you@example.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-3 py-2.5 rounded-lg border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 transition-all"
-              autoFocus
-            />
-          </div>
+        {error && (
+          <p className="text-sm text-red-500 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900 rounded-lg px-3 py-2">
+            {error}
+          </p>
+        )}
 
-          {error && (
-            <p className="text-sm text-red-500 bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900 rounded-lg px-3 py-2">
-              {error}
-            </p>
-          )}
-
-          <Button
-            type="submit"
-            size="lg"
-            disabled={loading || !email.trim()}
-            className="w-full h-12 font-bold shadow-lg shadow-primary/20 hover:shadow-primary/40 disabled:opacity-50 transition-all"
-          >
-            {loading ? "Redirecting to checkout…" : "Continue to payment"}
-          </Button>
-        </form>
+        {!statusLoading && (
+          <>
+            {needsCard ? (
+              <Button
+                size="lg"
+                onClick={handleAddCard}
+                disabled={loading}
+                className="w-full h-12 font-bold shadow-lg shadow-primary/20 hover:shadow-primary/40 transition-all"
+              >
+                {loading ? "Opening…" : "Add payment method →"}
+              </Button>
+            ) : alreadyActive ? (
+              <Button
+                size="lg"
+                onClick={() => navigate("/dashboard")}
+                className="w-full h-12 font-bold"
+              >
+                Go to dashboard
+              </Button>
+            ) : (
+              <form onSubmit={handleCheckout} className="flex flex-col gap-3">
+                <div>
+                  <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wide block mb-1.5">
+                    Email address
+                  </label>
+                  <input
+                    type="email"
+                    required
+                    placeholder="you@example.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="w-full px-3 py-2.5 rounded-lg border border-border bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 transition-all"
+                    autoFocus
+                  />
+                </div>
+                <Button
+                  type="submit"
+                  size="lg"
+                  disabled={loading || !email.trim()}
+                  className="w-full h-12 font-bold shadow-lg shadow-primary/20 hover:shadow-primary/40 disabled:opacity-50 transition-all"
+                >
+                  {loading ? "Redirecting to checkout…" : "Start free trial — no card needed"}
+                </Button>
+              </form>
+            )}
+          </>
+        )}
 
         <p className="text-xs text-center text-muted-foreground/60">
-          Secured by Stripe. No charge for 3 days.
+          {needsCard ? "Secured by Stripe. No charge until trial ends." : "Secured by Stripe. No charge for 7 days."}
         </p>
 
         <button
