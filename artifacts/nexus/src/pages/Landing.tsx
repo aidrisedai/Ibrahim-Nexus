@@ -79,7 +79,7 @@ export default function Landing() {
             variant="outline" 
             size="lg" 
             className="w-full sm:w-auto h-14 px-8 text-base font-semibold border-border bg-background/50 backdrop-blur-sm hover:bg-secondary transition-all"
-            onClick={() => navigate('/trial')}
+            onClick={() => navigate('/checkout')}
           >
             Start Free Trial
           </Button>

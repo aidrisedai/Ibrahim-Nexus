@@ -65,31 +65,6 @@ router.post('/auth/logout', (req, res) => {
   });
 });
 
-router.post('/auth/trial', async (req, res) => {
-  const { email } = req.body as { email?: string };
-  if (!email?.trim()) return res.status(400).json({ error: 'Email is required.' });
-
-  const normalised = email.trim().toLowerCase();
-  const existing = await db.select().from(users).where(eq(users.email, normalised)).limit(1);
-
-  let userId: string;
-  let userEmail: string;
-
-  if (existing.length > 0) {
-    userId = existing[0].id;
-    userEmail = existing[0].email!;
-  } else {
-    const id = crypto.randomUUID();
-    const [user] = await db.insert(users).values({ id, email: normalised }).returning();
-    userId = user.id;
-    userEmail = user.email!;
-  }
-
-  (req.session as any).userId = userId;
-  (req.session as any).email = userEmail;
-  res.status(200).json({ id: userId, email: userEmail });
-});
-
 router.get('/auth/me', (req, res) => {
   const session = req.session as any;
   if (!session.userId) return res.status(401).json({ error: 'Not authenticated.' });

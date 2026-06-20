@@ -5,7 +5,8 @@ import ServerSelect from "./pages/ServerSelect";
 import DiscordGuilds from "./pages/DiscordGuilds";
 import Signup from "./pages/Signup";
 import Login from "./pages/Login";
-import Trial from "./pages/Trial";
+import Checkout from "./pages/Checkout";
+import CheckoutSuccess from "./pages/CheckoutSuccess";
 import DashboardLayout from "./pages/Dashboard";
 import Overview from "./pages/Overview";
 import Chat from "./pages/Chat";
@@ -22,9 +23,10 @@ function App() {
       <Route path="/" element={<Landing />} />
       <Route path="/select" element={<ServerSelect />} />
       <Route path="/discord/guilds" element={<DiscordGuilds />} />
-      <Route path="/trial" element={<Trial />} />
       <Route path="/signup" element={<Signup />} />
       <Route path="/login" element={<Login />} />
+      <Route path="/checkout" element={<Checkout />} />
+      <Route path="/checkout/success" element={<CheckoutSuccess />} />
       <Route path="/dashboard" element={<DashboardLayout />}>
         <Route index element={<Overview />} />
         <Route path="chat" element={<Chat />} />
