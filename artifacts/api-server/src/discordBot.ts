@@ -1,4 +1,4 @@
-import { Client, GatewayIntentBits, Events, type Message } from "discord.js";
+import { Client, GatewayIntentBits, Events, ActivityType, type Message } from "discord.js";
 import { db, users, rules, punishmentTiers, discordMessages, moderationLogs } from "@workspace/db";
 import { eq, sql, isNotNull } from "drizzle-orm";
 import { randomUUID } from "crypto";
@@ -44,6 +44,10 @@ export async function startBotForUser(userId: string, token: string): Promise<vo
   client.once(Events.ClientReady, (c) => {
     const entry = clients.get(userId);
     if (entry) entry.status = "connected";
+    c.user.setPresence({
+      status: "online",
+      activities: [{ name: "your server", type: ActivityType.Watching }],
+    });
     logger.info({ tag: c.user.tag, userId }, "Discord bot ready");
   });
 
