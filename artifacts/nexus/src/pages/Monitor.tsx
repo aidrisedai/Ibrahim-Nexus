@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef } from "react";
-import { AlertTriangle, MessageSquare, ShieldAlert, RefreshCw } from "lucide-react";
+import { MessageSquare, ShieldAlert, RefreshCw } from "lucide-react";
 
 type DiscordMsg = {
   id: string;
@@ -86,8 +86,6 @@ export default function Monitor() {
     load(guildId).finally(() => setLoading(false));
   }
 
-  const flaggedCount = messages.filter(m => m.flagged).length;
-
   if (loading) {
     return (
       <div className="flex items-center justify-center h-64">
@@ -122,30 +120,22 @@ export default function Monitor() {
           <div className="px-4 py-3 border-b border-border flex items-center gap-2.5 bg-secondary/20 flex-shrink-0">
             <MessageSquare className="w-4 h-4 text-primary" />
             <span className="font-semibold text-sm">Server Chat</span>
-            {flaggedCount > 0 && (
-              <span className="ml-auto flex items-center gap-1 text-[11px] font-semibold bg-red-100 text-red-600 dark:bg-red-950/40 dark:text-red-400 px-2 py-0.5 rounded-full">
-                <AlertTriangle className="w-3 h-3" />
-                {flaggedCount} flagged
-              </span>
-            )}
           </div>
 
           <div className="flex-1 overflow-y-auto px-4 py-3 flex flex-col gap-2">
-            {messages.length === 0 ? (
-              <div className="flex flex-col items-center justify-center h-full gap-2 text-center">
-                <MessageSquare className="w-8 h-8 text-muted-foreground/30" />
-                <p className="text-sm text-muted-foreground">No messages yet.</p>
-                <p className="text-xs text-muted-foreground/60">Messages from your Discord server will appear here.</p>
-              </div>
-            ) : (
-              [...messages].reverse().map(msg => (
+            {(() => {
+              const realMessages = messages.filter(m => !m.flagged);
+              if (realMessages.length === 0) return (
+                <div className="flex flex-col items-center justify-center h-full gap-2 text-center">
+                  <MessageSquare className="w-8 h-8 text-muted-foreground/30" />
+                  <p className="text-sm text-muted-foreground">No messages yet.</p>
+                  <p className="text-xs text-muted-foreground/60">Messages from your Discord server will appear here.</p>
+                </div>
+              );
+              return [...realMessages].reverse().map(msg => (
                 <div
                   key={msg.id}
-                  className={`flex gap-3 px-3 py-2.5 rounded-lg transition-colors ${
-                    msg.flagged
-                      ? "bg-red-50 dark:bg-red-950/20 border border-red-200 dark:border-red-900/40"
-                      : "bg-secondary/20 hover:bg-secondary/40"
-                  }`}
+                  className="flex gap-3 px-3 py-2.5 rounded-lg bg-secondary/20 hover:bg-secondary/40 transition-colors"
                 >
                   <div className={`w-8 h-8 rounded-full ${colorFor(msg.authorName)} flex items-center justify-center text-white text-xs font-bold flex-shrink-0 mt-0.5`}>
                     {initials(msg.authorName)}
@@ -157,18 +147,11 @@ export default function Monitor() {
                       <span className="text-[10px] text-muted-foreground/50">in #{msg.channelName}</span>
                       <span className="text-[10px] text-muted-foreground/40 ml-auto">{timeAgo(msg.createdAt)}</span>
                     </div>
-                    <p className={`text-sm mt-0.5 break-words ${msg.flagged ? "text-red-700 dark:text-red-400" : "text-foreground/80"}`}>
-                      {msg.content}
-                    </p>
-                    {msg.flagged && (
-                      <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-red-600 dark:text-red-400 mt-1">
-                        <AlertTriangle className="w-2.5 h-2.5" /> Flagged by AI
-                      </span>
-                    )}
+                    <p className="text-sm mt-0.5 break-words text-foreground/80">{msg.content}</p>
                   </div>
                 </div>
-              ))
-            )}
+              ));
+            })()}
             <div ref={bottomRef} />
           </div>
         </div>
