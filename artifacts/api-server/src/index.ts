@@ -4,6 +4,7 @@ import { getStripeSync } from "./stripeClient";
 import app from "./app";
 import { logger } from "./lib/logger";
 import { attachWebSocket } from "./chatWs";
+import { startAllBots } from "./discordBot";
 
 async function initStripe() {
   const databaseUrl = process.env.DATABASE_URL;
@@ -42,6 +43,8 @@ try {
 
 const server = http.createServer(app);
 attachWebSocket(server);
+
+startAllBots().catch(err => logger.error({ err }, "Error starting saved Discord bots"));
 
 server.listen(port, (err?: Error) => {
   if (err) {

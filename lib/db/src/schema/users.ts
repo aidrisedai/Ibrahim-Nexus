@@ -13,6 +13,7 @@ export const users = pgTable("users", {
   connectedGuildName: text("connected_guild_name"),
   connectedGuildIcon: text("connected_guild_icon"),
   connectedGuildMemberCount: integer("connected_guild_member_count"),
+  botToken: text("bot_token"),
   createdAt: timestamp("created_at").defaultNow(),
 });
 

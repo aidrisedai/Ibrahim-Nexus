@@ -7,6 +7,7 @@ import friendsRouter from "./friends";
 import discordRouter from "./discord";
 import rulesRouter from "./rules";
 import monitorRouter from "./monitor";
+import botRouter from "./bot";
 
 const router: IRouter = Router();
 
@@ -18,5 +19,6 @@ router.use(stripeRouter);
 router.use(discordRouter);
 router.use(rulesRouter);
 router.use(monitorRouter);
+router.use(botRouter);
 
 export default router;
