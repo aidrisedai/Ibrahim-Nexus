@@ -16,11 +16,13 @@ import Welcome from "./pages/Welcome";
 import Settings from "./pages/Settings";
 import Team from "./pages/Team";
 import Monitor from "./pages/Monitor";
+import Connect from "./pages/Connect";
 
 function App() {
   return (
     <Routes>
       <Route path="/" element={<Landing />} />
+      <Route path="/connect" element={<Connect />} />
       <Route path="/select" element={<ServerSelect />} />
       <Route path="/discord/guilds" element={<DiscordGuilds />} />
       <Route path="/signup" element={<Signup />} />
