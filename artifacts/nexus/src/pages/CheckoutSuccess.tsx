@@ -5,7 +5,7 @@ export default function CheckoutSuccess() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    const t = setTimeout(() => navigate("/dashboard/moderation?setup=1"), 1800);
+    const t = setTimeout(() => navigate("/discord/guilds"), 1800);
     return () => clearTimeout(t);
   }, [navigate]);
 
